@@ -419,6 +419,30 @@
    "body": "On Linux the update dialog works as on macOS for patches. A newer full release is installed by the app only for a copy that you own and can write to: the tarball or the AppImage. A copy installed with a package manager is refused. See [[updates]] for the dialog.\n\n## What the app checks\n\nThe release carries a signed manifest for your architecture (`og-app-<version>-linux-<arch>.json` and `.sig`). The app checks, in order, and changes nothing if any step fails:\n\n1. The signature on the manifest.\n2. The sha256 of the download against the signed manifest.\n3. For a tarball, the sha256 of every unpacked file against the signed list. The new copy must also report the version the manifest names.\n\nThen it swaps the new copy in and restarts. The old copy is kept in `app-previous` in the settings folder. An AppImage restarts through its own file path. The app never asks for a password and never escalates.\n\n## Which copies can update\n\n- **Tarball or AppImage in a folder you can write to:** yes.\n- **Installed with apt, dnf or zypper (under `/usr/lib/apophis`):** no. The dialog says it was installed by your package manager and cannot update itself. Update it with the package manager, or install the newer release. See [[linux-packages]].\n- **A folder you cannot write to:** no. The dialog tells you to download the newer release.\n\n## For maintainers\n\n`og-proof-linux` in `packaging/linux` runs the update against an unpacked tarball on a real Linux machine, with a throwaway signing key. It checks that a bad signature, a tampered manifest, a tampered download, a wrong per-file hash and a package-managed copy are all refused with nothing changed, then that an honest update applies and the baseline pin holds after it.\n\n## Unverified\n\n- The proof drives the updater from the source tree against a frozen 5.5 bundle, and its \"new\" bundle is the old one re-versioned. It shows the swap works, not that 6.0 code runs after it. The AppImage is swapped, not started.\n- No real RHEL 9, and no x86_64 AppImage under emulation, was tried."
   },
   {
+   "id": "opening-screens",
+   "kind": "note",
+   "title": "The opening screens",
+   "summary": "The app opens on one of six screens, chosen at random. Start goes to Compose, and ?screen= pins one.",
+   "keywords": [
+    "opening screen",
+    "splash",
+    "start",
+    "screen",
+    "launch code",
+    "cookie",
+    "compose",
+    "random",
+    "pin"
+   ],
+   "where": "",
+   "related": [
+    "build-a-capture",
+    "install-on-linux",
+    "settings-and-lab-switch"
+   ],
+   "body": "From 6.1.0 the address the app prints opens an opening screen, not Compose. There are six: a synthetic day, an ouroboros, a pre-flight, a company badge, a tape and a V6 engine. One is chosen at random each time you open the app. Press Start to go to Compose.\n\n## Pin one screen\n\nAdd `?screen=` and a name to the address: `synthetic-day`, `ouroboros`, `preflight`, `company-badge`, `tape` or `engine`. For example `http://127.0.0.1:8765/?screen=tape`. A name the app does not know gives a random screen. This is for looking at one screen. Without the pin, every open is random.\n\n## The session cookie\n\nThe address the app prints ends in a one-time `?launch=` code. The opening screen is the first page that loads it, so the session cookie is issued there. Start then needs no code, because the cookie is already set. The first page you load with the code gets the cookie, and the code then stops working.\n\n- If you load `/` without the code, the page cannot act. Reopen the address the app printed.\n- A browser restart loses the cookie. Reopen the printed address after restarting the app.\n- This is built for one person on their own machine. See [[install-on-linux]] for where the app prints the address.\n\n## Status\n\nThis note describes what the server does. How each screen looks and animates has not been reviewed here."
+  },
+  {
    "id": "tunnel-carriers",
    "kind": "note",
    "title": "Carry a scenario in a GRE, VXLAN or 6in4 tunnel",

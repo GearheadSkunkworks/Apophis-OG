@@ -427,6 +427,12 @@ class TestStatic(ApiCase):
                   "/ui/header-logo.png", "/ui/x%00"):
             self.assertEqual(self.req("GET", p)[0], 404, p)
 
+    def test_opening_screen_random_then_app(self):
+        seen = {self.req("GET", "/")[1][:400] for _ in range(40)}        # random pick of ui/splash/*.html
+        self.assertGreater(len(seen), 1)
+        self.assertIn(b"OpenGenerator", self.req("GET", "/app")[1])       # the real UI, no splash
+        self.assertNotIn(b"Start OpenGenerator", self.req("GET", "/app")[1])
+
     def test_existing_routes_unchanged(self):
         self.assertEqual(self.req("GET", "/")[0], 200)
         self.assertEqual(self.req("GET", "/api/modules")[0], 200)

@@ -18,10 +18,12 @@ Packaged as a macOS .app it behaves the same (see BUILD-macos.md). The generator
 (netgen/, opengenerator_build.py, inventory.py) is bundled alongside this file.
 """
 import copy
+import glob
 import hashlib
 import hmac
 import html
 import datetime
+import random
 import json
 import os
 import re
@@ -929,7 +931,26 @@ class Handler(BaseHTTPRequestHandler):
             return self._captures(parse_qs(url.query))
         if url.path == "/api/manifest":
             return self._manifest(parse_qs(url.query))
-        if url.path in ("/", "/index.html"):
+        if url.path == "/":
+            # Opening screen: a random one of ui/splash/*.html on every open of the app. Start goes to
+            # /app. The one-time ?launch= nonce is spent here, so the cookie is issued by the first
+            # response to the printed URL, as it was before the splash (launchers and harnesses rely on it).
+            # Drop a new .html into ui/splash/ to add a screen.
+            screens = glob.glob(os.path.join(UI_DIR, "splash", "*.html"))
+            if screens:
+                try:
+                    want = (parse_qs(url.query).get("screen") or [""])[0]      # ?screen=tape pins one (inspection)
+                    pick = [s for s in screens if os.path.basename(s) == want + ".html"]
+                    with open(pick[0] if pick else random.choice(screens), "rb") as f:
+                        page = f.read()
+                except OSError:
+                    page = None                            # fall through to the app itself
+                if page is not None:
+                    hdrs = {"Cache-Control": "no-store"}
+                    if self._launch_ok(url.query):
+                        hdrs["Set-Cookie"] = "og_ui=%s; Path=/; HttpOnly; SameSite=Strict" % UI_SECRET
+                    return self._send(200, page, "text/html; charset=utf-8", hdrs)
+        if url.path in ("/", "/index.html", "/app"):
             try:
                 with open(os.path.join(UI_DIR, "index.html"), "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8",
